@@ -1,0 +1,13 @@
+ALTER TABLE patients
+    ADD status VARCHAR(10);
+
+ALTER TABLE patients
+    ALTER COLUMN status SET NOT NULL;
+
+ALTER TABLE patients
+DROP
+COLUMN is_active;
+
+ALTER TABLE patients
+ALTER
+COLUMN gender TYPE VARCHAR(10) USING (gender::VARCHAR(10));
