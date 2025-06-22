@@ -25,6 +25,9 @@ public class Employee {
     private String firstName;
 
     @Column(name = "last_name", nullable = false, length = 100)
+    private String middleName;
+
+    @Column(name = "last_name", nullable = false, length = 100)
     private String lastName;
 
     @Column(name = "username", nullable = false, unique = true, length = 100)
