@@ -3,8 +3,10 @@ package com.patls.emrpt.mappers;
 
 
 import com.patls.emrpt.dto.EmployeeDto;
+import com.patls.emrpt.dto.RoleDto;
 import com.patls.emrpt.entities.Employee;
 import com.patls.emrpt.entities.Role;
+import com.patls.emrpt.entities.Role.RoleName;
 import org.springframework.stereotype.Component;
 
 @Component
@@ -55,7 +57,13 @@ public class EmployeeMapper {
             employee.setGender(Employee.Gender.valueOf(dto.getGender()));
         }
         if (dto.getRoleName() != null) {
-            //employee.setRole(new Role(Role.RoleName.valueOf(dto.getRoleName())));
+
+            Role newRole = new Role();
+            //get value of RoleName from the ENUM
+            RoleName roleName = RoleName.valueOf(dto.getRoleName());
+            newRole.setName(roleName);
+            employee.setRole(newRole);
+
         }
         return employee;
     }

@@ -59,6 +59,7 @@ public class Employee {
     @JoinColumn(name = "role_id", nullable = false)
     private Role role;
 
+
     @Column(name = "is_active", nullable = false)
     private Boolean isActive = true;
 
