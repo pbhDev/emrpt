@@ -1,0 +1,61 @@
+package com.patls.emrpt.controllers;
+
+import com.patls.emrpt.dto.CptCodeDto;
+import com.patls.emrpt.services.CptCodeService;
+import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.UUID;
+
+@RestController
+@RequestMapping("/api/cpt-codes")
+@RequiredArgsConstructor
+public class CptCodeController {
+
+    private final CptCodeService service;
+
+    @PostMapping
+    public ResponseEntity<CptCodeDto> create(@RequestBody CptCodeDto dto) {
+        return ResponseEntity.ok(service.createCptCode(dto));
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<CptCodeDto> getById(@PathVariable UUID id) {
+        return ResponseEntity.ok(service.getCptCodeById(id));
+    }
+
+    @GetMapping("/code/{code}")
+    public ResponseEntity<CptCodeDto> getByCode(@PathVariable String code) {
+        return ResponseEntity.ok(service.getCptCodeByCode(code));
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<CptCodeDto> update(
+            @PathVariable UUID id,
+            @RequestBody CptCodeDto dto
+    ) {
+        return ResponseEntity.ok(service.updateCptCode(id, dto));
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> delete(@PathVariable UUID id) {
+        service.deleteCptCode(id);
+        return ResponseEntity.noContent().build();
+    }
+
+    @GetMapping
+    public ResponseEntity<Page<CptCodeDto>> list(Pageable pageable) {
+        return ResponseEntity.ok(service.getAllCptCodes(pageable));
+    }
+
+    @GetMapping("/category/{category}")
+    public ResponseEntity<Page<CptCodeDto>> byCategory(
+            @PathVariable String category, Pageable pageable
+    ) {
+        return ResponseEntity.ok(service.getCptCodesByCategory(category, pageable));
+    }
+}
+
