@@ -1,2 +1,0 @@
-ALTER TABLE employees
-    ADD COLUMN IF NOT EXISTS middle_name VARCHAR(255);
