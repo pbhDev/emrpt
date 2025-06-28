@@ -8,6 +8,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.UUID;
@@ -25,19 +26,22 @@ public class AppointmentController {
     }
 
     @GetMapping("/{id}")
+    @PreAuthorize("isAuthenticated() and !hasRole('OTHER')")
     public ResponseEntity<AppointmentDto> getAppointmentById(@PathVariable UUID id) {
         return ResponseEntity.ok(appointmentService.getAppointmentById(id));
     }
 
     @PutMapping("/{id}")
+    @PreAuthorize("isAuthenticated() and !hasRole('OTHER')")
     public ResponseEntity<AppointmentDto> updateAppointment(
             @PathVariable UUID id,
             @RequestBody AppointmentDto dto
     ) {
         return ResponseEntity.ok(appointmentService.updateAppointment(id, dto));
     }
-
+    // only admins can delete
     @DeleteMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Void> deleteAppointment(@PathVariable UUID id) {
         appointmentService.deleteAppointment(id);
         return ResponseEntity.noContent().build();
@@ -49,6 +53,7 @@ public class AppointmentController {
     }
 
     @GetMapping("/employee/{employeeId}")
+    @PreAuthorize("isAuthenticated() and !hasRole('OTHER')")
     public ResponseEntity<Page<AppointmentDto>> listByEmployee(
             @PathVariable UUID employeeId,
             Pageable pageable
@@ -57,6 +62,7 @@ public class AppointmentController {
     }
 
     @GetMapping("/patient/{patientId}")
+    @PreAuthorize("isAuthenticated() and !hasRole('OTHER')")
     public ResponseEntity<Page<AppointmentDto>> listByPatient(
             @PathVariable UUID patientId,
             Pageable pageable
@@ -65,6 +71,7 @@ public class AppointmentController {
     }
 
     @GetMapping("/status/{status}")
+    @PreAuthorize("isAuthenticated()")
     public ResponseEntity<Page<AppointmentDto>> listByStatus(
             @PathVariable Status status,
             Pageable pageable
@@ -73,6 +80,7 @@ public class AppointmentController {
     }
 
     @GetMapping("/type/{type}")
+    @PreAuthorize("isAuthenticated() and !hasRole('OTHER')")
     public ResponseEntity<Page<AppointmentDto>> listByType(
             @PathVariable AppointmentType type,
             Pageable pageable

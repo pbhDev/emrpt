@@ -9,6 +9,8 @@ import com.patls.emrpt.entities.Role;
 import com.patls.emrpt.entities.Role.RoleName;
 import org.springframework.stereotype.Component;
 
+import java.util.Objects;
+
 @Component
 public class EmployeeMapper {
 
@@ -67,5 +69,85 @@ public class EmployeeMapper {
         }
         return employee;
     }
+    public Employee updateEntity(EmployeeDto dto, Employee employee) {
+        if (dto == null) return null;
+
+        if (!Objects.equals(dto.getFirstName(), employee.getFirstName())) {
+            employee.setFirstName(dto.getFirstName());
+        }
+        if (!Objects.equals(dto.getLastName(), employee.getLastName())) {
+            employee.setLastName(dto.getLastName());
+        }
+        if (!Objects.equals(dto.getMiddleName(), employee.getMiddleName())) {
+            employee.setMiddleName(dto.getMiddleName());
+        }
+        if (!Objects.equals(dto.getUsername(), employee.getUsername())) {
+            employee.setUsername(dto.getUsername());
+        }
+        // passwordHash must be set in service via encoder, so not here
+
+        if (!Objects.equals(dto.getLastLogin(), employee.getLastLogin())) {
+            employee.setLastLogin(dto.getLastLogin());
+        }
+        if (!Objects.equals(dto.getLoginAttempts(), employee.getLoginAttempts())) {
+            employee.setLoginAttempts(dto.getLoginAttempts());
+        }
+        if (!Objects.equals(dto.getDateOfBirth(), employee.getDateOfBirth())) {
+            employee.setDateOfBirth(dto.getDateOfBirth());
+        }
+        if (!Objects.equals(dto.getEmail(), employee.getEmail())) {
+            employee.setEmail(dto.getEmail());
+        }
+        if (!Objects.equals(dto.getPhone(), employee.getPhone())) {
+            employee.setPhone(dto.getPhone());
+        }
+        if (!Objects.equals(dto.getIsActive(), employee.getIsActive())) {
+            employee.setIsActive(dto.getIsActive());
+        }
+        if (dto.getGender() != null && employee.getGender() != Employee.Gender.valueOf(dto.getGender())) {
+            employee.setGender(Employee.Gender.valueOf(dto.getGender()));
+        }
+        if (dto.getRoleName() != null) {
+            RoleName newRoleName = RoleName.valueOf(dto.getRoleName());
+            if (employee.getRole() == null || employee.getRole().getName() != newRoleName) {
+                Role newRole = new Role();
+                newRole.setName(newRoleName);
+                employee.setRole(newRole);
+            }
+        }
+
+        return employee;
+    }
+
+//    public Employee updateEntity(EmployeeDto dto, Employee employee) {
+//        if (dto == null) return null;
+//
+//
+//        employee.setFirstName(dto.getFirstName());
+//        employee.setLastName(dto.getLastName());
+//        employee.setMiddleName(dto.getMiddleName());
+//        employee.setUsername(dto.getUsername());
+//                // passwordHash must be set in service via encoder
+//        employee.setLastLogin(dto.getLastLogin());
+//        employee.setLoginAttempts(dto.getLoginAttempts());
+//        employee.setDateOfBirth(dto.getDateOfBirth());
+//        employee.setEmail(dto.getEmail());
+//        employee.setPhone(dto.getPhone());
+//        employee.setIsActive(dto.getIsActive());
+//
+//        if (dto.getGender() != null) {
+//            employee.setGender(Employee.Gender.valueOf(dto.getGender()));
+//        }
+//        if (dto.getRoleName() != null) {
+//
+//            Role newRole = new Role();
+//            //get value of RoleName from the ENUM
+//            RoleName roleName = RoleName.valueOf(dto.getRoleName());
+//            newRole.setName(roleName);
+//            employee.setRole(newRole);
+//
+//        }
+//        return employee;
+//    }
 }
 

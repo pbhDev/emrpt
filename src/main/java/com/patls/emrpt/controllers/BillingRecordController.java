@@ -8,6 +8,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.UUID;
@@ -20,16 +21,19 @@ public class BillingRecordController {
     private final BillingRecordService service;
 
     @PostMapping
+    @PreAuthorize("hasAnyRole('PHYSICAL_THERAPIST','MANAGER','BILLING_STAFF' )")
     public ResponseEntity<BillingRecordDto> create(@RequestBody BillingRecordDto dto) {
         return ResponseEntity.ok(service.createBillingRecord(dto));
     }
 
     @GetMapping("/{id}")
+    @PreAuthorize("hasAnyRole('PHYSICAL_THERAPIST','MANAGER','BILLING_STAFF', 'PATIENT' )")
     public ResponseEntity<BillingRecordDto> getById(@PathVariable UUID id) {
         return ResponseEntity.ok(service.getBillingRecordById(id));
     }
 
     @PutMapping("/{id}")
+    @PreAuthorize("hasAnyRole('PHYSICAL_THERAPIST','MANAGER','BILLING_STAFF' )")
     public ResponseEntity<BillingRecordDto> update(
             @PathVariable UUID id,
             @RequestBody BillingRecordDto dto
@@ -38,17 +42,20 @@ public class BillingRecordController {
     }
 
     @DeleteMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Void> delete(@PathVariable UUID id) {
         service.deleteBillingRecord(id);
         return ResponseEntity.noContent().build();
     }
 
     @GetMapping
+    @PreAuthorize("hasAnyRole('ADMIN','PHYSICAL_THERAPIST','MANAGER','BILLING_STAFF' )")
     public ResponseEntity<Page<BillingRecordDto>> list(Pageable pageable) {
         return ResponseEntity.ok(service.getAllBillingRecords(pageable));
     }
 
     @GetMapping("/patient/{patientId}")
+    @PreAuthorize("isAuthenticated() and !hasRole('OTHER')")
     public ResponseEntity<Page<BillingRecordDto>> byPatient(
             @PathVariable UUID patientId, Pageable pageable
     ) {
@@ -56,6 +63,7 @@ public class BillingRecordController {
     }
 
     @GetMapping("/treatment/{treatmentId}")
+    @PreAuthorize("isAuthenticated() and !hasRole('OTHER')")
     public ResponseEntity<Page<BillingRecordDto>> byTreatment(
             @PathVariable UUID treatmentId, Pageable pageable
     ) {
@@ -63,6 +71,7 @@ public class BillingRecordController {
     }
 
     @GetMapping("/case/{caseId}")
+    @PreAuthorize("hasAnyRole('ADMIN','PHYSICAL_THERAPIST','MANAGER','BILLING_STAFF' )")
     public ResponseEntity<Page<BillingRecordDto>> byCase(
             @PathVariable UUID caseId, Pageable pageable
     ) {
@@ -70,6 +79,7 @@ public class BillingRecordController {
     }
 
     @GetMapping("/appointment/{appointmentId}")
+    @PreAuthorize("isAuthenticated() and !hasRole('OTHER')")
     public ResponseEntity<Page<BillingRecordDto>> byAppointment(
             @PathVariable UUID appointmentId, Pageable pageable
     ) {
@@ -77,6 +87,7 @@ public class BillingRecordController {
     }
 
     @GetMapping("/cpt-code/{cptCode}")
+    @PreAuthorize("isAuthenticated() and !hasRole('OTHER')")
     public ResponseEntity<Page<BillingRecordDto>> byCptCode(
             @PathVariable CptCodeEnum cptCode, Pageable pageable
     ) {
@@ -84,6 +95,7 @@ public class BillingRecordController {
     }
 
     @GetMapping("/insurance/{insuranceId}")
+    @PreAuthorize("isAuthenticated() and !hasRole('OTHER')")
     public ResponseEntity<Page<BillingRecordDto>> byInsurance(
             @PathVariable UUID insuranceId, Pageable pageable
     ) {
@@ -91,6 +103,7 @@ public class BillingRecordController {
     }
 
     @GetMapping("/status/{status}")
+    @PreAuthorize("isAuthenticated() and !hasRole('OTHER')")
     public ResponseEntity<Page<BillingRecordDto>> byStatus(
             @PathVariable Status status, Pageable pageable
     ) {

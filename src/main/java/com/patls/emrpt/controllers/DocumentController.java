@@ -7,6 +7,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.UUID;
@@ -14,6 +15,7 @@ import java.util.UUID;
 @RestController
 @RequestMapping("/api/documents")
 @RequiredArgsConstructor
+@PreAuthorize("isAuthenticated() and !hasRole('OTHER')")
 public class DocumentController {
 
     private final DocumentService service;
@@ -29,6 +31,7 @@ public class DocumentController {
     }
 
     @PutMapping("/{id}")
+    @PreAuthorize("isAuthenticated() and !hasAnyRole('OTHER','PATIENT')")
     public ResponseEntity<DocumentDto> update(
             @PathVariable UUID id,
             @RequestBody DocumentDto dto
@@ -37,6 +40,7 @@ public class DocumentController {
     }
 
     @DeleteMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Void> delete(@PathVariable UUID id) {
         service.deleteDocument(id);
         return ResponseEntity.noContent().build();

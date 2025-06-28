@@ -19,6 +19,14 @@ public class AuthController {
 
     @PostMapping("/login")
     public ResponseEntity<AuthResponse> login(@RequestBody AuthRequest request) {
+        /*
+
+        Spring will automatically route any AuthenticationException (or its subclasses)
+        thrown during authenticate(...) to the AuthExceptionHandler methods,
+        which then produce the custom 401 responses.
+        AuthenticationException is in com.patls.emrpt.exceptions.authExceptionHandler.java;
+         */
+
         Authentication auth = authManager.authenticate(
                 new UsernamePasswordAuthenticationToken(
                         request.getUsername(),
