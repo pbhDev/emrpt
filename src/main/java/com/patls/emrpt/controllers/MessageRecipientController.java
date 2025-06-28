@@ -7,12 +7,14 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/message-recipients")
+@PreAuthorize("hasAnyRole('ADMIN','MANAGER')")
 @RequiredArgsConstructor
 public class MessageRecipientController {
 
@@ -55,6 +57,7 @@ public class MessageRecipientController {
     }
 
     @GetMapping("/recipient/{recipientId}")
+    @PreAuthorize("hasAnyRole('ADMIN','MANAGER') or #recipientId == authentication.principal.id")
     public ResponseEntity<Page<MessageRecipientDto>> byRecipient(
             @PathVariable UUID recipientId, Pageable pageable
     ) {

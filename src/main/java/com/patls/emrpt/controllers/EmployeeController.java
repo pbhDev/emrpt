@@ -27,14 +27,14 @@ public class EmployeeController {
 
     // an employee can fetch their own record, or ADMIN/MANAGER anyone's
     @GetMapping("/{id}")
-    @PreAuthorize("hasAnyRole('ADMIN','MANAGER') or #id == principal.id")
+    @PreAuthorize("hasAnyRole('ADMIN','MANAGER') or #id == authentication.principal.id")
     public ResponseEntity<EmployeeDto> getEmployeeById(@PathVariable UUID id) {
         return ResponseEntity.ok(employeeService.getEmployeeById(id));
     }
 
     // update: ADMIN/MANAGER can do full update, but everyone can update their own phone/email/password
     @PutMapping("/{id}")
-    @PreAuthorize("hasAnyRole('ADMIN','MANAGER') or #id == principal.id")
+    @PreAuthorize("hasAnyRole('ADMIN','MANAGER') or #id == authentication.principal.id")
     public ResponseEntity<EmployeeDto> updateEmployee(
             @PathVariable UUID id,
             @RequestBody EmployeeDto dto

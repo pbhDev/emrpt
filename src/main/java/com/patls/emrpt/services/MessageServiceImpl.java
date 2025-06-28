@@ -12,8 +12,9 @@ import org.springframework.stereotype.Service;
 
 import java.util.UUID;
 
-@Service
+
 @RequiredArgsConstructor
+@Service("messageService")
 public class MessageServiceImpl implements MessageService {
 
     private final MessageRepository repo;
