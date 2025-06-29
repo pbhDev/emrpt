@@ -1,8 +1,8 @@
-package com.patls.emrpt.controllers;
+package com.patls.emrpt.security;
 
 import com.patls.emrpt.dto.AuthRequest;
 import com.patls.emrpt.dto.AuthResponse;
-import com.patls.emrpt.security.JwtTokenProvider;
+import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.*;
@@ -16,6 +16,8 @@ public class AuthController {
 
     private final AuthenticationManager authManager;
     private final JwtTokenProvider jwtTokenProvider;
+    private final TokenBlacklistService blacklist;
+
 
     @PostMapping("/login")
     public ResponseEntity<AuthResponse> login(@RequestBody AuthRequest request) {
@@ -36,6 +38,19 @@ public class AuthController {
 
         String token = jwtTokenProvider.generateToken(auth);
         return ResponseEntity.ok(new AuthResponse(token));
+    }
+
+    @PostMapping("/logout")
+    public ResponseEntity<Void> logout(HttpServletRequest request) {
+        String header = request.getHeader("Authorization");
+        if (header != null && header.startsWith("Bearer ")) {
+            String token = header.substring(7);
+            long ttl = jwtTokenProvider.getExpiryDuration(token);
+            if (ttl > 0) {
+                blacklist.blacklist(token, ttl);
+            }
+        }
+        return ResponseEntity.noContent().build();
     }
 }
 

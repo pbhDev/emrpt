@@ -57,6 +57,20 @@ public class JwtTokenProvider {
     }
 
     /**
+     * Returns the number of seconds until the given token expires.
+     */
+    public long getExpiryDuration(String token) {
+        Date expiration = Jwts.parserBuilder()
+                .setSigningKey(secretKey)
+                .build()
+                .parseClaimsJws(token)
+                .getBody()
+                .getExpiration();
+        long now = System.currentTimeMillis();
+        return (expiration.getTime() - now) / 1000;
+    }
+
+    /**
      * Extract username (subject) from the token.
      */
     public String getUsernameFromToken(String token) {
