@@ -1,8 +1,11 @@
-HELP.md
+../HELP.md
 target/
-.mvn/wrapper/maven-wrapper.jar
+emrpt-backend/.mvn/wrapper/maven-wrapper.jar
 !**/src/main/**/target/
 !**/src/test/**/target/
+
+
+src/main/resources/secrets.txt
 
 ### STS ###
 .apt_generated
@@ -14,7 +17,7 @@ target/
 .sts4-cache
 
 ### IntelliJ IDEA ###
-.idea
+emrpt-backend/.idea
 *.iws
 *.iml
 *.ipr
