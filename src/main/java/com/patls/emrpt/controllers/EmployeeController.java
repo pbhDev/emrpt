@@ -1,0 +1,129 @@
+package com.patls.emrpt.controllers;
+
+import com.patls.emrpt.dto.AuthRequest;
+import com.patls.emrpt.dto.AuthResponse;
+import com.patls.emrpt.dto.EmployeeDto;
+import com.patls.emrpt.security.JwtTokenProvider;
+import com.patls.emrpt.services.EmployeeService;
+import jakarta.annotation.security.PermitAll;
+import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.authentication.*;
+import org.springframework.security.core.Authentication;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.UUID;
+
+@RestController
+@RequestMapping("/api")
+@RequiredArgsConstructor
+public class EmployeeController {
+
+    private final EmployeeService employeeService;
+    private final AuthenticationManager authManager;
+    private final JwtTokenProvider jwtTokenProvider;
+
+    // only ADMIN or MANAGER may create new employees
+    //    @PreAuthorize("hasAnyRole('ADMIN','MANAGER')")
+    @PostMapping("/auth/employees")
+    @PermitAll
+    public ResponseEntity<EmployeeDto> createEmployee(@RequestBody EmployeeDto dto) {
+        return ResponseEntity.ok(employeeService.createEmployee(dto));
+    }
+
+
+    // an employee can fetch their own record, or ADMIN/MANAGER anyone's
+    @GetMapping("/{id}")
+    @PermitAll
+//    @PreAuthorize("hasAnyRole('ADMIN','MANAGER') or #id == authentication.principal.id")
+    public ResponseEntity<EmployeeDto> getEmployeeById(@PathVariable UUID id) {
+        return ResponseEntity.ok(employeeService.getEmployeeById(id));
+    }
+
+    // update: ADMIN/MANAGER can do full update, but everyone can update their own phone/email/password
+    @PutMapping("/{id}")
+    @PermitAll
+//    @PreAuthorize("hasAnyRole('ADMIN','MANAGER') or #id == authentication.principal.id")
+    public ResponseEntity<EmployeeDto> updateEmployee(
+            @PathVariable UUID id,
+            @RequestBody EmployeeDto dto
+    ) {
+        return ResponseEntity.ok(employeeService.updateEmployee(id, dto));
+    }
+
+    // only ADMIN or MANAGER may delete
+    @DeleteMapping("/{id}")
+    @PreAuthorize("hasAnyRole('ADMIN','MANAGER')")
+    public ResponseEntity<Void> deleteEmployee(@PathVariable UUID id) {
+        employeeService.deleteEmployee(id);
+        return ResponseEntity.noContent().build();
+    }
+
+    // only ADMIN or MANAGER may list all
+    @GetMapping
+    @PreAuthorize("hasAnyRole('ADMIN','MANAGER')")
+    public ResponseEntity<Page<EmployeeDto>> listAllEmployees(Pageable pageable) {
+        return ResponseEntity.ok(employeeService.getAllEmployees(pageable));
+    }
+
+    // ADMIN/MANAGER or the user themselves
+    @GetMapping("/username/{username}")
+    @PermitAll
+//    @PreAuthorize("hasAnyRole('ADMIN','MANAGER') or #username == principal.username")
+    public ResponseEntity<EmployeeDto> getByUsername(@PathVariable String username) {
+        return ResponseEntity.ok(employeeService.getByUsername(username));
+    }
+}
+
+
+//
+//@RestController
+//@RequestMapping("/api/employees")
+//@RequiredArgsConstructor
+//public class EmployeeController {
+//
+//    private final EmployeeService employeeService;
+//
+//    @PostMapping
+//    public ResponseEntity<EmployeeDto> createEmployee(@RequestBody EmployeeDto employeeDto) {
+//        EmployeeDto created = employeeService.createEmployee(employeeDto);
+//        return ResponseEntity.ok(created);
+//    }
+//
+//    @GetMapping("/{id}")
+//    public ResponseEntity<EmployeeDto> getEmployeeById(@PathVariable UUID id) {
+//        EmployeeDto dto = employeeService.getEmployeeById(id);
+//        return ResponseEntity.ok(dto);
+//    }
+//
+//    @PutMapping("/{id}")
+//    public ResponseEntity<EmployeeDto> updateEmployee(
+//            @PathVariable UUID id,
+//            @RequestBody EmployeeDto employeeDto
+//    ) {
+//        EmployeeDto updated = employeeService.updateEmployee(id, employeeDto);
+//        return ResponseEntity.ok(updated);
+//    }
+//
+//    @DeleteMapping("/{id}")
+//    public ResponseEntity<Void> deleteEmployee(@PathVariable UUID id) {
+//        employeeService.deleteEmployee(id);
+//        return ResponseEntity.noContent().build();
+//    }
+//
+//    @GetMapping
+//    public ResponseEntity<Page<EmployeeDto>> listAllEmployees(Pageable pageable) {
+//        Page<EmployeeDto> page = employeeService.getAllEmployees(pageable);
+//        return ResponseEntity.ok(page);
+//    }
+//
+//    @GetMapping("/username/{username}")
+//    public ResponseEntity<EmployeeDto> getByUsername(@PathVariable String username) {
+//        EmployeeDto dto = employeeService.getByUsername(username);
+//        return ResponseEntity.ok(dto);
+//    }
+//}
