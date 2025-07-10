@@ -1,6 +1,7 @@
 package com.patls.emrpt.security;
 
 
+import com.patls.emrpt.entities.Employee;
 import io.jsonwebtoken.*;
 import io.jsonwebtoken.io.Decoders;
 import io.jsonwebtoken.security.Keys;
@@ -19,6 +20,8 @@ public class JwtTokenProvider {
     private final SecretKey secretKey;
     private final long validityInMilliseconds;
 
+
+
     public JwtTokenProvider(
             EmployeeUserDetailsService userDetailsService,
             @Value("${jwt.secret}") String secret,
@@ -33,12 +36,15 @@ public class JwtTokenProvider {
      * Generate a JWT token containing username and issued/expiration dates.
      */
     public String generateToken(Authentication authentication) {
+        Employee employee = (Employee) authentication.getPrincipal();
         String username = ((UserDetails) authentication.getPrincipal()).getUsername();
         Date now = new Date();
         Date expiry = new Date(now.getTime() + validityInMilliseconds);
         System.out.println("  in JwtTokenProvider, running generateToken(Authentication authentication) ");
         return Jwts.builder()
                 .setSubject(username)
+                .claim("firstName", employee.getFirstName())
+                .claim("lastName",  employee.getLastName())
                 .setIssuedAt(now)
                 .setExpiration(expiry)
                 .signWith(secretKey, SignatureAlgorithm.HS512)
@@ -66,6 +72,8 @@ public class JwtTokenProvider {
      * Returns the number of seconds until the given token expires.
      */
     public long getExpiryDuration(String token) {
+
+
         Date expiration = Jwts.parserBuilder()
                 .setSigningKey(secretKey)
                 .build()

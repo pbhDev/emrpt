@@ -17,18 +17,22 @@ public class EmployeeUserDetailsService implements UserDetailsService {
     @Override
     @Cacheable(cacheNames = "users", key = "#username")
     public UserDetails loadUserByUsername(String username) {
-        System.out.println("fetching user from database using employeeRepository.findByUsername(username)" );
-        Employee employee = employeeRepository.findByUsername(username)
+        return employeeRepository.findByUsername(username)
                 .orElseThrow(() -> new UsernameNotFoundException("Employee not found: " + username));
-
-        return User.builder()
-                .username(employee.getUsername())
-                .password(employee.getPasswordHash())
-                .authorities("ROLE_" + employee.getRole().getName())
-                .accountLocked(false)
-                .accountExpired(false)
-                .credentialsExpired(false)
-                .disabled(!employee.getIsActive())
-                .build();
     }
+//    public UserDetails loadUserByUsername(String username) {
+//        //System.out.println("fetching user from database using employeeRepository.findByUsername(username)" );
+//        Employee employee = employeeRepository.findByUsername(username)
+//                .orElseThrow(() -> new UsernameNotFoundException("Employee not found: " + username));
+//
+//        return User.builder()
+//                .username(employee.getUsername())
+//                .password(employee.getPasswordHash())
+//                .authorities("ROLE_" + employee.getRole().getName())
+//                .accountLocked(false)
+//                .accountExpired(false)
+//                .credentialsExpired(false)
+//                .disabled(!employee.getIsActive())
+//                .build();
+//    }
 }
