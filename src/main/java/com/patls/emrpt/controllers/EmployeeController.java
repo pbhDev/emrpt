@@ -28,9 +28,9 @@ public class EmployeeController {
     private final JwtTokenProvider jwtTokenProvider;
 
     // only ADMIN or MANAGER may create new employees
-    //    @PreAuthorize("hasAnyRole('ADMIN','MANAGER')")
+    //@PermitAll
     @PostMapping("/auth/employees")
-    @PermitAll
+    @PreAuthorize("hasAnyRole('ADMIN','MANAGER')")
     public ResponseEntity<EmployeeDto> createEmployee(@RequestBody EmployeeDto dto) {
         return ResponseEntity.ok(employeeService.createEmployee(dto));
     }
@@ -38,8 +38,8 @@ public class EmployeeController {
 
     // an employee can fetch their own record, or ADMIN/MANAGER anyone's
     @GetMapping("/{id}")
-    @PermitAll
-//    @PreAuthorize("hasAnyRole('ADMIN','MANAGER') or #id == authentication.principal.id")
+    //@PermitAll
+    @PreAuthorize("hasAnyRole('ADMIN','MANAGER') or #id == authentication.principal.id")
     public ResponseEntity<EmployeeDto> getEmployeeById(@PathVariable UUID id) {
         return ResponseEntity.ok(employeeService.getEmployeeById(id));
     }
