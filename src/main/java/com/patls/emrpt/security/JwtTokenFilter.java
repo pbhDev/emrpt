@@ -9,9 +9,11 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.lang.NonNull;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.filter.OncePerRequestFilter;
 import org.springframework.security.core.context.SecurityContextHolder;
 
+import java.io.Console;
 import java.io.IOException;
 
 @RequiredArgsConstructor
@@ -36,6 +38,7 @@ public class JwtTokenFilter extends OncePerRequestFilter {
 
             // 2) Try to resolve token from Authorization header
             String header = request.getHeader("Authorization");
+         //System.out.println("Authorization Header value: "+ header);
             if (header != null && header.startsWith("Bearer ")) {
                 String token = header.substring(7);
                 // 3) Validate and set Authentication
@@ -43,10 +46,13 @@ public class JwtTokenFilter extends OncePerRequestFilter {
                     var auth = jwtTokenProvider.getAuthentication(token);
                     SecurityContextHolder.getContext().setAuthentication(auth);
 //                    auth.setAuthenticated(true);
+                }else{
+                    System.out.println("TOKEN NOT VALID");
                 }
             }
 
             // 4) Continue the filter chain
             filterChain.doFilter(request, response);
+        System.out.println("Continued the filter chain");
     }
 }

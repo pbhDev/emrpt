@@ -20,8 +20,6 @@ public class JwtTokenProvider {
     private final SecretKey secretKey;
     private final long validityInMilliseconds;
 
-
-
     public JwtTokenProvider(
             EmployeeUserDetailsService userDetailsService,
             @Value("${jwt.secret}") String secret,
@@ -57,11 +55,13 @@ public class JwtTokenProvider {
      */
     public boolean validateToken(String token) {
         try {
+            System.out.println("  in JwtTokenProvider,  Validating token ");
+            //System.out.println("  in JwtTokenProvider,  Validating token");
             Jwts.parserBuilder()
                     .setSigningKey(secretKey)
                     .build()
                     .parseClaimsJws(token);
-            System.out.println("  in JwtTokenProvider,  Validate the JWT token (signature and expiration).");
+            System.out.println("  in JwtTokenProvider,  Validated the JWT token (signature and expiration).");
             return true;
         } catch (JwtException | IllegalArgumentException e) {
             // Invalid token

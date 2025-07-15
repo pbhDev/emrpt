@@ -29,12 +29,12 @@ public class EmployeeController {
 
     // only ADMIN or MANAGER may create new employees
     //@PermitAll
-    @PostMapping("/auth/employees")
+    @PostMapping("/auth/dashboard/employees")
     @PreAuthorize("hasAnyRole('ADMIN','MANAGER')")
     public ResponseEntity<EmployeeDto> createEmployee(@RequestBody EmployeeDto dto) {
+        System.out.println("Name received: "+ dto.getFirstName() + " " + dto.getLastName());
         return ResponseEntity.ok(employeeService.createEmployee(dto));
     }
-
 
     // an employee can fetch their own record, or ADMIN/MANAGER anyone's
     @GetMapping("/{id}")
