@@ -22,6 +22,9 @@ public class PatientDto {
     private String email;
     private String phoneNumber;
     private UUID insuranceId;
+    private String  physicianJobTitle;
+    private String  physicianFirstName;
+    private String  physicianLastName;
     private String emergencyContactName;
     private String emergencyContactPhone;
     private String addressLine1;
@@ -37,5 +40,7 @@ public class PatientDto {
     private Status status;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
+
+
 }
 

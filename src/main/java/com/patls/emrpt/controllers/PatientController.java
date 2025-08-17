@@ -1,6 +1,8 @@
 package com.patls.emrpt.controllers;
 
+import com.patls.emrpt.dto.InsuranceDto;
 import com.patls.emrpt.dto.PatientDto;
+import com.patls.emrpt.entities.Patient;
 import com.patls.emrpt.entities.Patient.Status;
 import com.patls.emrpt.services.PatientService;
 import lombok.RequiredArgsConstructor;
@@ -10,20 +12,33 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
 import java.util.UUID;
 
 @RestController
-@RequestMapping("/api/patients")
+@RequestMapping("/api/auth/dashboard/patients")
 @RequiredArgsConstructor
 public class PatientController {
 
     private final PatientService patientService;
 
     // Only ADMIN or MANAGER can create patients
-    @PostMapping
-    @PreAuthorize("hasAnyRole('ADMIN','MANAGER')")
+    @PostMapping("/new")
+    @PreAuthorize("hasAnyRole('ADMIN','MANAGER','STAFF','PHYSICAL_THERAPIST')")
     public ResponseEntity<PatientDto> createPatient(@RequestBody PatientDto dto) {
+        System.out.println("Physician Name: "+dto.getPhysicianLastName());
         return ResponseEntity.ok(patientService.createPatient(dto));
+    }
+
+    @GetMapping("/search")
+    public ResponseEntity<List<PatientDto>> search(
+            @RequestParam(required = false) String firstName,
+            @RequestParam(required = false) String lastName,
+            @RequestParam(required = false) String dob
+    ) {
+        String name = firstName + lastName;
+        List<PatientDto> matchingPatients = patientService.search(firstName, lastName, dob);
+        return ResponseEntity.ok(matchingPatients);
     }
 
     // PTs, MANAGERs, and ADMINs can view a patient by ID

@@ -1,16 +1,25 @@
 package com.patls.emrpt.services;
 
 import com.patls.emrpt.dto.PatientDto;
+import com.patls.emrpt.entities.Contact;
 import com.patls.emrpt.entities.Patient;
 import com.patls.emrpt.entities.Patient.Status;
 import com.patls.emrpt.mappers.PatientMapper;
+import com.patls.emrpt.repositories.ContactRepository;
 import com.patls.emrpt.repositories.PatientRepository;
+import com.patls.emrpt.repositories.PatientSpecification;
+import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
+import java.util.List;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -18,21 +27,112 @@ public class PatientServiceImpl implements PatientService {
 
     private final PatientRepository patientRepository;
     private final PatientMapper patientMapper;
+    private final ContactRepository contactRepo;
 
     @Override
     public PatientDto createPatient(PatientDto dto) {
+//        Patient patient = patientMapper.toEntity(dto);
+//        Patient saved = patientRepository.save(patient);
+//        return patientMapper.toDto(saved);
+
+        // 1. Map DTO → Entity
         Patient patient = patientMapper.toEntity(dto);
+
+        // 2. Find or create the Contact for the physician
+        Contact physician = contactRepo
+                .findByJobTitleAndFirstNameAndLastName(
+                        dto.getPhysicianJobTitle(),
+                        dto.getPhysicianFirstName(),
+                        dto.getPhysicianLastName()
+                ).orElseGet(() -> {
+                    // Not found → build, save, and return new Contact
+                    Contact newPhys = Contact.builder()
+                            .jobTitle(dto.getPhysicianJobTitle())
+                            .firstName(dto.getPhysicianFirstName())
+                            .lastName(dto.getPhysicianLastName())
+                            // Other required fields can go here (or be null)
+                            .contactType(Contact.ContactType.PHYSICIAN)
+                            .fullName(dto.getPhysicianFirstName()
+                                    + " " + dto.getPhysicianLastName())
+                            .build();
+                    return contactRepo.save(newPhys);
+                });
+
+
+
+        // 3. Save Entity
+        patient.setPrimaryCarePhysician(physician);
         Patient saved = patientRepository.save(patient);
+
+        // 4. Map Entity → DTO (including physician fields)
         return patientMapper.toDto(saved);
     }
 
     @Override
+    public List<PatientDto> search(String firstName, String lastName, String dob) {
+        LocalDate dateOfBirth = null;
+        if (dob != null && !dob.trim().isEmpty()) {
+            dateOfBirth = LocalDate.parse(dob);
+        }
+
+        // 1. Create the specification with the search criteria
+        Specification<Patient> spec = PatientSpecification.findByCriteria(firstName, lastName, dateOfBirth);
+
+        // 2. Call the repository's findAll method with the specification
+        List<Patient> patients = patientRepository.findAll(spec);
+
+        // 3. Map to DTOs as before
+        return patients.stream()
+                .map(patientMapper::toDto)
+                .collect(Collectors.toList());
+    }
+
+
+//    @Override
+//    public PatientDto updatePatient(UUID id, PatientDto dto) {
+//        Patient existing = patientRepository.findById(id)
+//                .orElseThrow(() -> new IllegalArgumentException("Patient not found: " + id));
+//        Patient toUpdate = patientMapper.toEntity(dto);
+//        toUpdate.setId(existing.getId());
+//        Patient updated = patientRepository.save(toUpdate);
+//        return patientMapper.toDto(updated);
+//    }
+
+    @Override
     public PatientDto updatePatient(UUID id, PatientDto dto) {
         Patient existing = patientRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("Patient not found: " + id));
-        Patient toUpdate = patientMapper.toEntity(dto);
-        toUpdate.setId(existing.getId());
-        Patient updated = patientRepository.save(toUpdate);
+                .orElseThrow(() -> new EntityNotFoundException("Patient not found: " + id));
+
+        // Map other fields
+        patientMapper.updateEntity(dto, existing);
+
+
+        // If physician fields have changed, lookup the new physician
+        if (!dto.getPhysicianJobTitle().equals(existing.getPrimaryCarePhysician().getJobTitle())
+                || !dto.getPhysicianFirstName().equals(existing.getPrimaryCarePhysician().getFirstName())
+                || !dto.getPhysicianLastName().equals(existing.getPrimaryCarePhysician().getLastName())) {
+
+            var physician = contactRepo.findByJobTitleAndFirstNameAndLastName(
+                    dto.getPhysicianJobTitle(),
+                    dto.getPhysicianFirstName(),
+                    dto.getPhysicianLastName()
+            ).orElseGet(() -> {
+                // Not found → build, save, and return new Contact
+                Contact newPhys = Contact.builder()
+                        .jobTitle(dto.getPhysicianJobTitle())
+                        .firstName(dto.getPhysicianFirstName())
+                        .lastName(dto.getPhysicianLastName())
+                        // Other required fields can go here (or be null)
+                        .contactType(Contact.ContactType.PHYSICIAN)
+                        .fullName(dto.getPhysicianFirstName()
+                                + " " + dto.getPhysicianLastName())
+                        .build();
+                return contactRepo.save(newPhys);
+            });
+            existing.setPrimaryCarePhysician(physician);
+        }
+
+        Patient updated = patientRepository.save(existing);
         return patientMapper.toDto(updated);
     }
 

@@ -11,7 +11,9 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -49,9 +51,17 @@ public class InsuranceServiceImpl implements InsuranceService {
         return mapper.toDto(ins);
     }
 
+//    @Override
+//    public Page<InsuranceDto> getAllInsurances(Pageable pageable) {
+//        return repo.findAll(pageable).map(mapper::toDto);
+//    }
+
     @Override
-    public Page<InsuranceDto> getAllInsurances(Pageable pageable) {
-        return repo.findAll(pageable).map(mapper::toDto);
+    public List<InsuranceDto> getAllInsurances() {
+        return repo.findAll()
+                .stream()
+                .map(mapper::toDto)
+                .collect(Collectors.toList());
     }
 
     @Override
@@ -65,8 +75,11 @@ public class InsuranceServiceImpl implements InsuranceService {
     }
 
     @Override
-    public Page<InsuranceDto> searchByName(String name, Pageable pageable) {
-        return repo.findByNameContainingIgnoreCase(name, pageable).map(mapper::toDto);
+    public List<InsuranceDto> searchByName(String name) {
+        return repo.findByNameContainingIgnoreCase(name) // 1. This returns a List
+                .stream()                          // 2. Convert the List to a Stream
+                .map(mapper::toDto)                  // 3. Map each item in the Stream
+                .collect(Collectors.toList());        // 4. Collect the results back into a List
     }
 }
 

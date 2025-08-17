@@ -1,14 +1,19 @@
 package com.patls.emrpt.mappers;
 
 import com.patls.emrpt.dto.PatientDto;
+import com.patls.emrpt.entities.Contact;
 import com.patls.emrpt.entities.Patient;
 import org.springframework.stereotype.Component;
 
 @Component
 public class PatientMapper {
 
+    /**
+     * Convert a Patient entity to a PatientDto.
+     */
     public PatientDto toDto(Patient patient) {
         if (patient == null) return null;
+
         return PatientDto.builder()
                 .id(patient.getId())
                 .firstName(patient.getFirstName())
@@ -19,6 +24,16 @@ public class PatientMapper {
                 .email(patient.getEmail())
                 .phoneNumber(patient.getPhoneNumber())
                 .insuranceId(patient.getInsuranceId())
+                // physician info
+                .physicianJobTitle(patient.getPrimaryCarePhysician() != null
+                        ? patient.getPrimaryCarePhysician().getJobTitle()
+                        : null)
+                .physicianFirstName(patient.getPrimaryCarePhysician() != null
+                        ? patient.getPrimaryCarePhysician().getFirstName()
+                        : null)
+                .physicianLastName(patient.getPrimaryCarePhysician() != null
+                        ? patient.getPrimaryCarePhysician().getLastName()
+                        : null)
                 .emergencyContactName(patient.getEmergencyContactName())
                 .emergencyContactPhone(patient.getEmergencyContactPhone())
                 .addressLine1(patient.getAddressLine1())
@@ -37,10 +52,14 @@ public class PatientMapper {
                 .build();
     }
 
+    /**
+     * Convert a PatientDto to a new Patient entity.
+     * Note: This does NOT set id, createdAt, updatedAt.
+     */
     public Patient toEntity(PatientDto dto) {
         if (dto == null) return null;
+
         Patient patient = Patient.builder()
-                .id(dto.getId())
                 .firstName(dto.getFirstName())
                 .middleName(dto.getMiddleName())
                 .lastName(dto.getLastName())
@@ -63,6 +82,42 @@ public class PatientMapper {
                 .consentSigned(dto.isConsentSigned())
                 .status(dto.getStatus())
                 .build();
+
+        // Note: We do not set the physician here because we need to
+        // look up or create the Contact first (handled in your service)
+
         return patient;
+    }
+
+    /**
+     * Update an existing Patient entity with values from the DTO.
+     * Does NOT handle primaryCarePhysician—service must do that.
+     */
+    public void updateEntity(PatientDto dto, Patient patient) {
+        if (dto == null || patient == null) return;
+
+        patient.setFirstName(dto.getFirstName());
+        patient.setMiddleName(dto.getMiddleName());
+        patient.setLastName(dto.getLastName());
+        patient.setDateOfBirth(dto.getDateOfBirth());
+        patient.setGender(dto.getGender());
+        patient.setEmail(dto.getEmail());
+        patient.setPhoneNumber(dto.getPhoneNumber());
+        patient.setInsuranceId(dto.getInsuranceId());
+        // physician handled separately
+        patient.setEmergencyContactName(dto.getEmergencyContactName());
+        patient.setEmergencyContactPhone(dto.getEmergencyContactPhone());
+        patient.setAddressLine1(dto.getAddressLine1());
+        patient.setAddressLine2(dto.getAddressLine2());
+        patient.setCity(dto.getCity());
+        patient.setState(dto.getState());
+        patient.setZipCode(dto.getZipCode());
+        patient.setCountry(dto.getCountry());
+        patient.setProfilePhotoUrl(dto.getProfilePhotoUrl());
+        patient.setNotes(dto.getNotes());
+        patient.setPreferredLanguage(dto.getPreferredLanguage());
+        patient.setConsentSigned(dto.isConsentSigned());
+        patient.setStatus(dto.getStatus());
+        // createdAt/updatedAt remain unchanged—they are managed by Hibernate
     }
 }

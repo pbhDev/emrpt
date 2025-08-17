@@ -8,7 +8,9 @@ import com.patls.emrpt.services.EmployeeService;
 import jakarta.annotation.security.PermitAll;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -63,12 +65,30 @@ public class EmployeeController {
         return ResponseEntity.noContent().build();
     }
 
-    // only ADMIN or MANAGER may list all
-    @GetMapping
-    @PreAuthorize("hasAnyRole('ADMIN','MANAGER')")
-    public ResponseEntity<Page<EmployeeDto>> listAllEmployees(Pageable pageable) {
+    // anyone except these roles 'OTHER', 'PATIENT'
+    @GetMapping("/auth/dashboard/all-employees")
+    @PreAuthorize("!hasAnyRole('OTHER','PATIENT')")
+    public ResponseEntity<Page<EmployeeDto>> getAllEmployees(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "5") int size ,  // default size 5
+            @RequestParam(defaultValue = "lastName,ASC") String sort
+    ) {
+        // sort param e.g. "last_name,asc"
+        String[] parts = sort.split(",", 2);
+        String property = parts[0].trim();
+        Sort.Direction direction = parts.length > 1
+                ? Sort.Direction.fromString(parts[1].toUpperCase().trim())
+                : Sort.Direction.ASC;
+        Pageable pageable = PageRequest.of(page, size, direction, property);
         return ResponseEntity.ok(employeeService.getAllEmployees(pageable));
     }
+
+
+//    @GetMapping("/auth/dashboard/all-employees")
+//    @PreAuthorize("!hasAnyRole('OTHER','PATIENT')")
+//    public ResponseEntity<Page<EmployeeDto>> getAllEmployees(Pageable pageable) {
+//        return ResponseEntity.ok(employeeService.getAllEmployees(pageable));
+//    }
 
     // ADMIN/MANAGER or the user themselves
     @GetMapping("/username/{username}")
@@ -77,6 +97,7 @@ public class EmployeeController {
     public ResponseEntity<EmployeeDto> getByUsername(@PathVariable String username) {
         return ResponseEntity.ok(employeeService.getByUsername(username));
     }
+
 }
 
 

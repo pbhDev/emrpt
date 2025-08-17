@@ -23,6 +23,6 @@ public class TokenBlacklistService {
      * Return true if the token has been blacklisted.
      */
     public boolean isBlacklisted(String token) {
-        return Boolean.TRUE.equals(redis.hasKey(token));
+        return redis.hasKey(token);
     }
 }

@@ -47,6 +47,22 @@ public class Patient {
     @Column(name = "insurance_id")
     private UUID insuranceId;
 
+    // 1) new foreign key column
+    @ManyToOne
+    @JoinColumn(name = "primary_care_physician_id")
+    private Contact primaryCarePhysician;
+
+    // 2) transient derived property
+    @Transient
+    public String getPrimaryCarePhysicianInfo() {
+        if (primaryCarePhysician == null) return null;
+        return String.format("%s %s %s",
+                primaryCarePhysician.getJobTitle(),
+                primaryCarePhysician.getFirstName(),
+                primaryCarePhysician.getLastName()
+        );
+    }
+
     @Column(name = "emergency_contact_name", length = 100)
     private String emergencyContactName;
 

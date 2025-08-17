@@ -7,19 +7,23 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
 import java.util.UUID;
 
 @RestController
-@RequestMapping("/api/insurances")
+@RequestMapping("/api/auth/dashboard/insurance")
 @RequiredArgsConstructor
 public class InsuranceController {
 
     private final InsuranceService service;
 
-    @PostMapping
+    @PostMapping("/new")
+    @PreAuthorize("hasAnyRole('ADMIN','MANAGER')")
     public ResponseEntity<InsuranceDto> create(@RequestBody InsuranceDto dto) {
+        System.out.println("Name received: "+ dto.getName());
         return ResponseEntity.ok(service.createInsurance(dto));
     }
 
@@ -42,10 +46,10 @@ public class InsuranceController {
         return ResponseEntity.noContent().build();
     }
 
-    @GetMapping
-    public ResponseEntity<Page<InsuranceDto>> list(Pageable pageable) {
-        return ResponseEntity.ok(service.getAllInsurances(pageable));
-    }
+//    @GetMapping
+//    public ResponseEntity<Page<InsuranceDto>> list(Pageable pageable) {
+//        return ResponseEntity.ok(service.getAllInsurances(pageable));
+//    }
 
     @GetMapping("/active")
     public ResponseEntity<Page<InsuranceDto>> active(Pageable pageable) {
@@ -60,10 +64,30 @@ public class InsuranceController {
     }
 
     @GetMapping("/search")
-    public ResponseEntity<Page<InsuranceDto>> search(
-            @RequestParam String name, Pageable pageable
-    ) {
-        return ResponseEntity.ok(service.searchByName(name, pageable));
+    public ResponseEntity<List<InsuranceDto>> search(@RequestParam String name) {
+        List<InsuranceDto> matchingInsurances = service.searchByName(name);
+        return ResponseEntity.ok(matchingInsurances);
+    }
+
+//    @GetMapping("/search")
+//    public ResponseEntity<Page<InsuranceDto>> search(
+//            @RequestParam String name, Pageable pageable
+//    ) {
+//        System.out.println("Name received: "+ name);
+//        return ResponseEntity.ok(service.searchByName(name, pageable));
+//    }
+
+//    @GetMapping("/all")
+//    //@PreAuthorize("hasAnyRole('ADMIN','MANAGER')")
+//    public ResponseEntity<Page<InsuranceDto>> getAllInsurances(Pageable pageable) {
+//        return ResponseEntity.ok(service.getAllInsurances(pageable));
+//    }
+
+    @GetMapping("/all")
+//@PreAuthorize("hasAnyRole('ADMIN','MANAGER')")
+    public ResponseEntity<List<InsuranceDto>> getAllInsurances() {
+        List<InsuranceDto> allInsurances = service.getAllInsurances();
+        return ResponseEntity.ok(allInsurances);
     }
 }
 
