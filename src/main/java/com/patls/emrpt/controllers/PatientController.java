@@ -30,16 +30,56 @@ public class PatientController {
         return ResponseEntity.ok(patientService.createPatient(dto));
     }
 
+//    @GetMapping("/search")
+//    public ResponseEntity<List<PatientDto>> search(
+//            @RequestParam(required = false) String firstName,
+//            @RequestParam(required = false) String lastName,
+//            @RequestParam(required = false) String dob
+//    ) {
+//        String name = firstName + lastName;
+//        List<PatientDto> matchingPatients = patientService.search(firstName, lastName, dob);
+//        return ResponseEntity.ok(matchingPatients);
+//    }
+
+    // In /emrpt/src/main/java/com/patls/emrpt/controllers/PatientController.java
+
+//    @GetMapping("/search")
+//    public ResponseEntity<List<PatientDto>> search(
+//            @RequestParam(required = false) String firstName,
+//            @RequestParam(required = false) String lastName,
+//            @RequestParam(required = false) String dob
+//    ) {
+//        // Check if the user wants to list all patients using a wildcard
+//        if ("*".equals(firstName) || "*".equals(lastName)) {
+//            // SECURITY & PERFORMANCE WARNING: See analysis below.
+//            // This fetches all patients without pagination.
+//            Page<PatientDto> allPatientsPage = patientService.getAllPatients(Pageable.unpaged());
+//            return ResponseEntity.ok(allPatientsPage.getContent());
+//        }
+//
+//        // The original search logic remains for other cases
+//        List<PatientDto> matchingPatients = patientService.search(firstName, lastName, dob);
+//        return ResponseEntity.ok(matchingPatients);
+//    }
+
     @GetMapping("/search")
     public ResponseEntity<List<PatientDto>> search(
-            @RequestParam(required = false) String firstName,
-            @RequestParam(required = false) String lastName,
+            // FIX: Combined firstName and lastName into a single 'name' parameter
+            @RequestParam(required = false) String name,
             @RequestParam(required = false) String dob
     ) {
-        String name = firstName + lastName;
-        List<PatientDto> matchingPatients = patientService.search(firstName, lastName, dob);
+        // FIX: Wildcard check now uses the 'name' parameter
+        if ("*".equals(name)) {
+            Page<PatientDto> allPatientsPage = patientService.getAllPatients(Pageable.unpaged());
+            return ResponseEntity.ok(allPatientsPage.getContent());
+        }
+
+        // FIX: Pass the new 'name' parameter to the service
+        List<PatientDto> matchingPatients = patientService.search(name, dob);
         return ResponseEntity.ok(matchingPatients);
     }
+
+
 
     // PTs, MANAGERs, and ADMINs can view a patient by ID
     @GetMapping("/{id}")

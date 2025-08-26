@@ -4,6 +4,7 @@ import com.patls.emrpt.dto.EmployeeDto;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 
+import java.util.List;
 import java.util.UUID;
 
 public interface EmployeeService {
@@ -13,5 +14,6 @@ public interface EmployeeService {
     EmployeeDto getEmployeeById(UUID id);
     Page<EmployeeDto> getAllEmployees(Pageable pageable);
     EmployeeDto getByUsername(String username);
+    List<EmployeeDto> search(String name, String dob);
 }
 

@@ -68,24 +68,54 @@ public class PatientServiceImpl implements PatientService {
         return patientMapper.toDto(saved);
     }
 
+// In /emrpt/src/main/java/com/patls/emrpt/services/PatientServiceImpl.java
+
     @Override
-    public List<PatientDto> search(String firstName, String lastName, String dob) {
+    public List<PatientDto> search(String name, String dob) {
         LocalDate dateOfBirth = null;
+
+        // 1. Parse the date of birth string if it's provided and valid.
         if (dob != null && !dob.trim().isEmpty()) {
-            dateOfBirth = LocalDate.parse(dob);
+            try {
+                dateOfBirth = LocalDate.parse(dob);
+            } catch (DateTimeParseException e) {
+                // It's good practice to log this for debugging, but we can safely
+                // continue the search without the date filter.
+                // log.warn("Invalid date format for DOB: {}", dob);
+            }
         }
 
-        // 1. Create the specification with the search criteria
-        Specification<Patient> spec = PatientSpecification.findByCriteria(firstName, lastName, dateOfBirth);
+        // 2. Create the specification with whatever criteria we have.
+        // This will work even if name or dateOfBirth is null.
+        Specification<Patient> spec = PatientSpecification.findByCriteria(name, dateOfBirth);
 
-        // 2. Call the repository's findAll method with the specification
+        // 3. Execute the search with the specification.
         List<Patient> patients = patientRepository.findAll(spec);
 
-        // 3. Map to DTOs as before
+        // 4. Map the results to DTOs.
         return patients.stream()
                 .map(patientMapper::toDto)
                 .collect(Collectors.toList());
     }
+
+//    @Override
+//    public List<PatientDto> search(String firstName, String lastName, String dob) {
+//        LocalDate dateOfBirth = null;
+//        if (dob != null && !dob.trim().isEmpty()) {
+//            dateOfBirth = LocalDate.parse(dob);
+//        }
+//
+//        // 1. Create the specification with the search criteria
+//        Specification<Patient> spec = PatientSpecification.findByCriteria(firstName, lastName, dateOfBirth);
+//
+//        // 2. Call the repository's findAll method with the specification
+//        List<Patient> patients = patientRepository.findAll(spec);
+//
+//        // 3. Map to DTOs as before
+//        return patients.stream()
+//                .map(patientMapper::toDto)
+//                .collect(Collectors.toList());
+//    }
 
 
 //    @Override

@@ -1,7 +1,6 @@
 package com.patls.emrpt.services;
 
 import com.patls.emrpt.dto.PatientDto;
-import com.patls.emrpt.entities.Patient;
 import com.patls.emrpt.entities.Patient.Status;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -19,6 +18,6 @@ public interface PatientService {
     Page<PatientDto> getPatientsByCity(String city, Pageable pageable);
    // List<PatientDto> searchByName(String firstName, String lastName, String dob);
 
-    List<PatientDto> search(String firstName, String lastName, String dob);
+    List<PatientDto> search(String firstName, String lastName);
     //List<Patient> search(String name, String dob);
 }

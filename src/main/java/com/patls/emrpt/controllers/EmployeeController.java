@@ -3,6 +3,7 @@ package com.patls.emrpt.controllers;
 import com.patls.emrpt.dto.AuthRequest;
 import com.patls.emrpt.dto.AuthResponse;
 import com.patls.emrpt.dto.EmployeeDto;
+import com.patls.emrpt.dto.PatientDto;
 import com.patls.emrpt.security.JwtTokenProvider;
 import com.patls.emrpt.services.EmployeeService;
 import jakarta.annotation.security.PermitAll;
@@ -18,6 +19,7 @@ import org.springframework.security.authentication.*;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
 import java.util.UUID;
 
 @RestController
@@ -58,7 +60,7 @@ public class EmployeeController {
     }
 
     // only ADMIN or MANAGER may delete
-    @DeleteMapping("/{id}")
+    @DeleteMapping("/auth/dashboard/employees/{id}")
     @PreAuthorize("hasAnyRole('ADMIN','MANAGER')")
     public ResponseEntity<Void> deleteEmployee(@PathVariable UUID id) {
         employeeService.deleteEmployee(id);
@@ -81,6 +83,23 @@ public class EmployeeController {
                 : Sort.Direction.ASC;
         Pageable pageable = PageRequest.of(page, size, direction, property);
         return ResponseEntity.ok(employeeService.getAllEmployees(pageable));
+    }
+
+    @GetMapping("/auth/dashboard/search-by-name")
+    public ResponseEntity<List<EmployeeDto>> search(
+            // FIX: Combined firstName and lastName into a single 'name' parameter
+            @RequestParam(required = false) String name,
+            @RequestParam(required = false) String dob
+    ) {
+        // FIX: Wildcard check now uses the 'name' parameter
+        if ("*".equals(name)) {
+            Page<EmployeeDto> allEmployeesPage = employeeService.getAllEmployees(Pageable.unpaged());
+            return ResponseEntity.ok(allEmployeesPage.getContent());
+        }
+
+        // FIX: Pass the new 'name' parameter to the service
+        List<EmployeeDto> matchingEmployees = employeeService.search(name, dob);
+        return ResponseEntity.ok(matchingEmployees);
     }
 
 

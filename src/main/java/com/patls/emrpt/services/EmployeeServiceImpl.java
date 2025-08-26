@@ -1,23 +1,32 @@
 package com.patls.emrpt.services;
 
 import com.patls.emrpt.dto.EmployeeDto;
+import com.patls.emrpt.dto.PatientDto;
 import com.patls.emrpt.entities.Employee;
+import com.patls.emrpt.entities.Patient;
 import com.patls.emrpt.entities.Role;
 import com.patls.emrpt.mappers.EmployeeMapper;
 import com.patls.emrpt.repositories.EmployeeRepository;
+import com.patls.emrpt.repositories.EmployeeSpecification;
+import com.patls.emrpt.repositories.PatientSpecification;
 import com.patls.emrpt.repositories.RoleRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.cache.CacheManager;
 import org.springframework.context.annotation.Bean;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
+import java.util.List;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -109,6 +118,35 @@ public class EmployeeServiceImpl implements EmployeeService {
     }
 
     @Override
+    public List<EmployeeDto> search(String name, String dob) {
+        LocalDate dateOfBirth = null;
+
+        // 1. Parse the date of birth string if it's provided and valid.
+        if (dob != null && !dob.trim().isEmpty()) {
+            try {
+                dateOfBirth = LocalDate.parse(dob);
+            } catch (DateTimeParseException e) {
+                // It's good practice to log this for debugging, but we can safely
+                // continue the search without the date filter.
+                System.out.println("Invalid date format for dateOfBirth: " + dob);
+            }
+        }
+
+        // 2. Create the specification with whatever criteria we have.
+        // This will work even if name or dateOfBirth is null.
+        Specification<Employee> spec = EmployeeSpecification.findByCriteria(name, String.valueOf(dateOfBirth));
+
+        // 3. Execute the search with the specification.
+        List<Employee> employees = employeeRepository.findAll(spec);
+        System.out.println("==> Total employees found: " + employees.size());
+
+        // 4. Map the results to DTOs.
+        return employees.stream()
+                .map(employeeMapper::toDto)
+                .collect(Collectors.toList());
+    }
+
+    @Override
     public void deleteEmployee(UUID id) {
         employeeRepository.deleteById(id);
     }
@@ -125,6 +163,7 @@ public class EmployeeServiceImpl implements EmployeeService {
         return employeeRepository.findAll(pageable)
                 .map(employeeMapper::toDto);
     }
+
 
     @Override
     public EmployeeDto getByUsername(String username) {
